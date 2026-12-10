@@ -37,6 +37,7 @@ function near(n,lo,hi,k=3){const s=new Set();let g=0;while(s.size<k&&g++<200){co
 
 /* =================== BAHASA MELAYU =================== */
 const BM_ABC=[['A','Ayam','🐔'],['B','Bola','⚽'],['C','Cawan','☕'],['D','Dadu','🎲'],['E','Epal','🍎'],['F','Feri','⛴️'],['G','Gajah','🐘'],['H','Harimau','🐯'],['I','Ikan','🐟'],['J','Jam','⏰'],['K','Kereta','🚗'],['L','Lampu','💡'],['M','Mata','👁️'],['N','Nanas','🍍'],['O','Oren','🍊'],['P','Pisang','🍌'],['Q','Quran','📖'],['R','Rumah','🏠'],['S','Susu','🥛'],['T','Topi','🧢'],['U','Ular','🐍'],['V','Van','🚐'],['W','Wau','🪁'],['X','Xilofon','🎶'],['Y','Yoyo','🪀'],['Z','Zirafah','🦒']];
+// Nama huruf A–Z disebut dengan suara Bahasa Inggeris (sebutan sekolah Malaysia: ei, bi, si…)
 const LN={A:'ei',B:'bi',C:'si',D:'di',E:'i',F:'ef',G:'ji',H:'eic',I:'ai',J:'je',K:'ke',L:'el',M:'em',N:'en',O:'o',P:'pi',Q:'kiu',R:'ar',S:'es',T:'ti',U:'yu',V:'vi',W:'dabel yu',X:'eks',Y:'wai',Z:'zed'};
 const VOW=['A','E','I','O','U'], CONS=BM_ABC.map(x=>x[0]).filter(x=>!VOW.includes(x));
 const SK={B:['BA','BI','BU','BE','BO'],C:['CA','CI','CU','CE','CO'],D:['DA','DI','DU','DE','DO']};
@@ -49,15 +50,15 @@ const sylSay=s=>s.toLowerCase();
 const wpic=w=>{const o=BMW.find(z=>z.w===w);return pic(o.e,o.w)};
 
 const BM={id:'bm',name:'Dunia Membaca',sub:'Bahasa Melayu',badge:'Reading Star',c1:'#ffa0c4',c2:'#ff7a8a',glyph:'Aa',levels:[
- {t:'Huruf A hingga Z',learn:()=>BM_ABC.map(([L,w,e])=>({big:L,emo:e,sub:`${L} untuk ${w}`,sp:[[`${LN[L]}. ${w.toLowerCase()}`,'ms']]})),
+ {t:'Huruf A hingga Z',learn:()=>BM_ABC.map(([L,w,e])=>({big:L,emo:e,sub:`${L} untuk ${w}`,sp:[[L,'en'],[w.toLowerCase(),'ms']]})),
   gen:()=>R.sh(BM_ABC.filter(x=>x[0]!=='X')).slice(0,8).map((x,i)=>{const [L,w,e]=x,o=R.take(BM_ABC.filter(z=>z[0]!=='X'),3,[x]);
-   if(i%3===0)return C([['Dengar dan tekan huruf yang betul.','ms'],[LN[L],'ms']],EAR,L,o.map(z=>z[0]),{speak:[[LN[L],'ms']]});
-   if(i%3===1)return C(`Gambar manakah bermula dengan huruf ${LN[L]}?`,big(L),w,o.map(z=>z[1]),{f:v=>{const z=BM_ABC.find(q=>q[1]===v);return pic(z[2],z[1])}});
+   if(i%3===0)return C([['Dengar dan tekan huruf yang betul.','ms'],[L,'en']],EAR,L,o.map(z=>z[0]),{speak:[[L,'en']]});
+   if(i%3===1)return C([['Gambar manakah bermula dengan huruf','ms'],[L,'en']],big(L),w,o.map(z=>z[1]),{f:v=>{const z=BM_ABC.find(q=>q[1]===v);return pic(z[2],z[1])}});
    return C(`${w.toLowerCase()} bermula dengan huruf apa?`,emo(e),L,o.map(z=>z[0]),{speak:[[w.toLowerCase(),'ms']]});})},
- {t:'Huruf vokal & konsonan',learn:()=>[...VOW.map(L=>({big:L,sub:'Vokal',sp:[[`${LN[L]}, huruf vokal`,'ms']]})),...R.take(CONS,5).map(L=>({big:L,sub:'Konsonan',sp:[[`${LN[L]}, huruf konsonan`,'ms']]}))],
+ {t:'Huruf vokal & konsonan',learn:()=>[...VOW.map(L=>({big:L,sub:'Vokal',sp:[[L,'en'],['huruf vokal','ms']]})),...R.take(CONS,5).map(L=>({big:L,sub:'Konsonan',sp:[[L,'en'],['huruf konsonan','ms']]}))],
   gen:()=>Array.from({length:8},(_,i)=>{
    if(i%3===0)return C('Tekan huruf vokal.',mid('Huruf vokal: A E I O U ✨'),R.pick(VOW),R.take(CONS,3),{});
-   if(i%3===1){const L=R.pick([...VOW,...CONS]);return C(`Huruf ${LN[L]} ini huruf vokal atau konsonan?`,big(L),VOW.includes(L)?'Vokal':'Konsonan',[VOW.includes(L)?'Konsonan':'Vokal'],{oc:'txt'})}
+   if(i%3===1){const L=R.pick([...VOW,...CONS]);return C([['Huruf','ms'],[L,'en'],['ini huruf vokal atau konsonan?','ms']],big(L),VOW.includes(L)?'Vokal':'Konsonan',[VOW.includes(L)?'Konsonan':'Vokal'],{oc:'txt'})}
    return C('Tekan huruf konsonan.',mid('Cari yang bukan A E I O U'),R.pick(CONS),R.take(VOW,3),{});})},
  {t:'Suku kata BA BI BU BE BO',learn:()=>SK.B.map(s=>({big:s,sub:`B + ${s[1]}`,sp:[[sylSay(s),'ms']]})),
   gen:()=>Array.from({length:8},(_,i)=>{const s=R.pick(SK.B),o=R.take(SK.B,3,[s]);
@@ -67,7 +68,7 @@ const BM={id:'bm',name:'Dunia Membaca',sub:'Bahasa Melayu',badge:'Reading Star',
   gen:()=>Array.from({length:8},(_,i)=>{const L=i%2?'C':'D',s=R.pick(SK[L]),o=R.take(ALLSK,3,[s]);
    if(i%3===2)return C('Gabungkan huruf ini. Apakah bunyinya?',`<div class="eq">${L} + ${s[1]} = ?</div>`,s,o,{});
    return C([['Dengar dan pilih suku kata.','ms'],[sylSay(s),'ms']],EAR,s,o,{speak:[[sylSay(s),'ms']]});})},
- {t:'Padankan huruf & gambar',learn:()=>BM_ABC.slice(0,10).map(([L,w,e])=>({big:L,emo:e,sub:w,sp:[[`${LN[L]}. ${w.toLowerCase()}`,'ms']]})),
+ {t:'Padankan huruf & gambar',learn:()=>BM_ABC.slice(0,10).map(([L,w,e])=>({big:L,emo:e,sub:w,sp:[[L,'en'],[w.toLowerCase(),'ms']]})),
   gen:()=>Array.from({length:5},()=>M('Padankan huruf dengan gambar yang bermula dengan huruf itu.',R.take(BM_ABC.filter(x=>x[0]!=='X'),4).map(([L,w,e])=>[`<span>${L}</span>`,pic(e,w)])))},
  {t:'Dengar & pilih perkataan',learn:()=>BMW.slice(0,8).map(x=>({emo:x.e,big:x.w,small:1,sub:x.s.join(' - '),sp:[[x.w.toLowerCase(),'ms']]})),
   gen:()=>[...R.sh(CORE6),...R.take(BMW.slice(6),2)].map((x,i)=>{const o=R.take(BMW,3,[x]).map(z=>z.w);
